@@ -1,8 +1,8 @@
 import { DanDanChConvert } from '@danmaku-anywhere/danmaku-provider/ddp'
 import { produce } from 'immer'
 import { inject, injectable } from 'inversify'
-import { type ILogger, LoggerSymbol } from '@/common/Logger'
 import { Language } from '@/common/localization/language'
+import { type ILogger, LoggerSymbol } from '@/common/Logger'
 import { defaultExtensionOptions } from '@/common/options/extensionOptions/constant'
 import { defaultKeymap } from '@/common/options/extensionOptions/hotkeys'
 import {
@@ -91,7 +91,7 @@ export class ExtensionOptionsService implements IStoreService {
               draft.danmakuSources.dandanplay.enabled = true
               draft.danmakuSources.bilibili = {
                 enabled: false,
-                // biome-ignore lint/suspicious/noExplicitAny: deprecated field
+                // oxlint-disable-next-line typescript/no-explicit-any -- deprecated field
               } as any
             }
           }),

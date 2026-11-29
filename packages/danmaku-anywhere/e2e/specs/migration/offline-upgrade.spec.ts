@@ -65,7 +65,7 @@ const OFFLINE_ERROR_PATTERNS = [
 
 test.setTimeout(120_000)
 
-test('prior install, swap with an unreachable catalog, built-in danmaku still fetches, self-hosted keeps its config id, later sync lands cleanly', async (// biome-ignore lint/correctness/noEmptyPattern: Playwright fixtures arg
+test('prior install, swap with an unreachable catalog, built-in danmaku still fetches, self-hosted keeps its config id, later sync lands cleanly', async (// oxlint-disable-next-line eslint/no-empty-pattern -- Playwright fixtures arg
 {}, testInfo) => {
   await withPriorInstall(testInfo, run)
 })
@@ -465,11 +465,11 @@ async function readProviderConfigs(
     const sync = await chrome.storage.sync.get('providerConfig')
     const pc = sync.providerConfig as
       | {
-          data?: Array<{
+          data?: {
             id?: string
             manifestId?: string
             configValues?: Record<string, unknown>
-          }>
+          }[]
         }
       | undefined
     return (pc?.data ?? [])

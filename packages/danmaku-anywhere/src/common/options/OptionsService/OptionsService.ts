@@ -175,7 +175,9 @@ export class OptionsService<T extends OptionsSchema> {
 
   onChange(listener: (data: T) => void) {
     this.storageService.subscribe((options) => {
-      if (!options) return
+      if (!options) {
+        return
+      }
       listener(options.data)
     })
   }
@@ -254,7 +256,7 @@ export class OptionsService<T extends OptionsSchema> {
     this.isProcessingQueue = true
 
     while (this.operationQueue.length > 0) {
-      // biome-ignore lint/style/noNonNullAssertion: length is checked above
+      // oxlint-disable-next-line typescript/no-non-null-assertion -- length is checked above
       const queuedOperation = this.operationQueue.shift()!
 
       try {

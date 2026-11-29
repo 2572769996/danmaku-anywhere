@@ -98,7 +98,7 @@ export class VideoNodeObserverService {
     if (!this.eventListeners.has(event)) {
       this.eventListeners.set(event, new Set())
     }
-    // biome-ignore lint/style/noNonNullAssertion: checked using has
+    // oxlint-disable-next-line typescript/no-non-null-assertion -- checked using has
     this.eventListeners.get(event)!.add(listener)
   }
 
@@ -128,7 +128,9 @@ export class VideoNodeObserverService {
     this.observedShadowRoots = new WeakSet()
     this.srcObs.cleanup()
     this.eventListeners.clear()
-    if (this.state.type === 'removing') clearTimeout(this.state.timerId)
+    if (this.state.type === 'removing') {
+      clearTimeout(this.state.timerId)
+    }
     this.stack.clear()
     this.state = { type: 'inactive' }
   }
