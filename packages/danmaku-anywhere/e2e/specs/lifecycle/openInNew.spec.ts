@@ -108,12 +108,10 @@ test('a detached page checks the tab it was opened for', async ({
   const videoTabId = await getTabId(context, 'https://da-test.invalid/*')
 
   const detached = await context.newPage()
-  await Popup.open(detached, extensionId, '/mount', {
+  const popup = await Popup.open(detached, extensionId, '/mount', {
     detached: true,
     tabId: videoTabId,
   })
 
-  await expect(
-    detached.getByText(/^(No mount config for this site|该网站暂无装填配置)$/)
-  ).toBeVisible()
+  await expect(popup.mount.banner('noConfig')).toBeVisible()
 })
