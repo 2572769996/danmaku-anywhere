@@ -10,6 +10,42 @@ import {
   kazumiSearchApi,
 } from './api.js'
 
+type XPathStep =
+  | 'searchList'
+  | 'searchName'
+  | 'searchResult'
+  | 'chapterRoads'
+  | 'chapterResult'
+
+function findInvalidXPath(expressions: Partial<Record<XPathStep, string>>) {
+  for (const [step, xpath] of Object.entries(expressions)) {
+    try {
+      document.createExpression(xpath)
+    } catch {
+      return step as XPathStep
+    }
+  }
+  return null
+}
+
+async function assertValidXPath(
+  tabId: number,
+  policy: KazumiPolicy,
+  expressions: Partial<Record<XPathStep, string>>
+) {
+  const [injection] = await chrome.scripting.executeScript({
+    target: { tabId },
+    func: findInvalidXPath,
+    args: [expressions],
+  })
+  const step = injection?.result
+  if (step) {
+    throw new Error(
+      `Invalid XPath in rule ${policy.name}, ${step}: ${policy[step]}`
+    )
+  }
+}
+
 export const kazumiSearch = async (
   keyword: string,
   policy: KazumiPolicy,
@@ -28,6 +64,12 @@ export const kazumiSearch = async (
   await using tabResource = await createTab(searchUrl)
 
   const { tabId } = tabResource
+
+  await assertValidXPath(tabId, policy, {
+    searchList: policy.searchList,
+    searchName: `.${policy.searchName}`,
+    searchResult: `.${policy.searchResult}`,
+  })
 
   const task = () =>
     chrome.scripting.executeScript<string[], KazumiSearchResult[]>({
@@ -123,6 +165,11 @@ export const kazumiGetChapters = async (
   await using tabResource = await createTab(contentUrl)
 
   const { tabId } = tabResource
+
+  await assertValidXPath(tabId, policy, {
+    chapterRoads: policy.chapterRoads,
+    chapterResult: `.${policy.chapterResult}`,
+  })
 
   const task = () =>
     chrome.scripting.executeScript<string[], KazumiChapterResult[][]>({
